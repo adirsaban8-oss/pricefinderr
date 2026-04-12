@@ -8,11 +8,11 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData()
     const imageFile = formData.get('image') as File | null
     const base64Input = formData.get('base64') as string | null
+    const description = (formData.get('description') as string | null)?.trim() || undefined
 
     let base64Image: string
 
     if (base64Input) {
-      // Strip data URL prefix if present
       base64Image = base64Input.replace(/^data:image\/[a-z]+;base64,/, '')
       console.log('[API/identify] Using provided base64 image')
     } else if (imageFile) {
@@ -23,7 +23,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'No image provided' }, { status: 400 })
     }
 
-    const result = await identifyProduct(base64Image)
+    if (description) {
+      console.log(`[API/identify] User hint: "${description}"`)
+    }
+
+    const result = await identifyProduct(base64Image, description)
     console.log('[API/identify] Success:', result.productName)
 
     return NextResponse.json(result)

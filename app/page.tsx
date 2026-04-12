@@ -44,6 +44,7 @@ export default function Home() {
         setAppState('identifying')
         const formData = new FormData()
         formData.append('base64', imageBase64)
+        if (description.trim()) formData.append('description', description.trim())
         const res = await fetch('/api/identify', { method: 'POST', body: formData })
         if (!res.ok) throw new Error((await res.json()).error || 'זיהוי מוצר נכשל')
         const data: IdentifyResponse = await res.json()
